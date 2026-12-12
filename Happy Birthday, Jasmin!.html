@@ -1,0 +1,264 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Happy Birthday, Jasmin!</title>
+<meta name="claude:search" content="A romantic birthday surprise page. When opened, a Happy Birthday pop-up appears with confetti, floating hearts and rose petals, followed by a heartfelt message. Pink and rose-gold theme, like a digital birthday card or e-greeting.">
+<link href="https://fonts.googleapis.com/css2?family=Great+Vibes&family=Playfair+Display:ital,wght@0,500;1,400&display=swap" rel="stylesheet">
+<style>
+:root{--rose:#e75480;--blush:#ffe3ec;--gold:#c9a063;--wine:#7a1f3d}
+*{box-sizing:border-box;margin:0;padding:0}
+body{min-height:100vh;font-family:'Playfair Display',Georgia,serif;color:var(--wine);background:radial-gradient(circle at 20% 10%,#fff0f5,#ffc9dc 55%,#f7a8c4);overflow-x:hidden;display:flex;align-items:center;justify-content:center;padding:24px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<canvas id="fx" style="position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:5"></canvas>
+<div id="float" style="position:fixed;inset:0;pointer-events:none;overflow:hidden;z-index:0"></div>
+
+<style>
+.card{position:relative;z-index:1;max-width:460px;width:100%;text-align:center;background:rgba(255,255,255,.65);backdrop-filter:blur(8px);border:1.5px solid var(--gold);border-radius:28px;padding:40px 26px;box-shadow:0 20px 60px rgba(231,84,128,.28);opacity:0;transform:translateY(20px);transition:opacity 1s,transform 1s}
+.card.show{opacity:1;transform:none}
+.script{font-family:'Great Vibes',cursive;font-size:3.2rem;color:var(--rose);line-height:1.1}
+.name{font-family:'Great Vibes',cursive;font-size:4.4rem;color:var(--wine);margin:6px 0 14px}
+.msg{font-style:italic;font-size:1.2rem;line-height:1.7}
+.hearts{font-size:1.6rem;margin:18px 0;letter-spacing:8px}
+button{font-family:inherit;font-size:1rem;border:none;cursor:pointer;color:#fff;background:linear-gradient(135deg,#f06292,#e75480);padding:12px 26px;border-radius:30px;box-shadow:0 6px 18px rgba(231,84,128,.4)}
+button:active{transform:scale(.96)}
+.letter{display:none}
+.letter .script{font-size:2.8rem}
+.letter .hearts{margin:6px 0 14px}
+.letter p{font-style:italic;font-size:1.08rem;line-height:1.75;text-align:left;margin-bottom:16px}
+.letter .line{opacity:0;transform:translateY(10px);transition:opacity 1.2s,transform 1.2s}
+.letter .line.on{opacity:1;transform:none}
+.letter .last{text-align:center;color:var(--rose);font-weight:500;margin:22px 0 0}
+.cake{margin:14px 0 18px}
+.cake svg{width:min(100%,300px);height:auto;display:block;margin:0 auto;overflow:visible}
+.hint{font-size:1rem;font-style:italic;margin-top:8px;min-height:1.6em}
+.candle{cursor:pointer;-webkit-tap-highlight-color:transparent}
+.flame{transform-box:fill-box;transform-origin:50% 100%;animation:flick .55s ease-in-out infinite;transition:opacity .3s}
+.glow{animation:pulse 1.4s ease-in-out infinite;transition:opacity .3s}
+.candle.out .flame,.candle.out .glow{opacity:0;animation:none}
+@keyframes flick{0%,100%{transform:scale(1,1) skewX(0)}25%{transform:scale(.9,1.1) skewX(4deg)}50%{transform:scale(1.06,.94) skewX(-3deg)}75%{transform:scale(.94,1.07) skewX(2deg)}}
+@keyframes pulse{50%{opacity:.7}}
+.puff{transform-box:fill-box;transform-origin:center;fill:#cfcfcf;animation:smoke 1.8s ease-out forwards}
+@keyframes smoke{from{transform:translate(0,0) scale(.5);opacity:.75}to{transform:translate(var(--dx),-48px) scale(2.4);opacity:0}}
+.fade{opacity:0;transition:opacity 1s}
+.fade.on{opacity:1}
+#heart:not(.on){pointer-events:none}
+.fl{position:absolute;bottom:-40px;animation:rise linear forwards;opacity:.8}
+@keyframes rise{to{transform:translateY(-115vh) rotate(360deg);opacity:0}}
+</style>
+
+<main class="card" id="card">
+  <div class="script" data-t="Happy Birthday"></div>
+  <div class="name" data-t="Jasmin"></div>
+  <div class="hearts fade" id="h1">💗 🌹 💗</div>
+  <p class="msg" data-t="Wishing you all the happiness in the world, laughter and unforgettable memories!"></p>
+  <div class="cake fade" id="h2">
+    <svg viewBox="0 0 300 232" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Birthday cake with three candles">
+      <defs>
+        <linearGradient id="gFrost" x1="0" x2="1"><stop offset="0" stop-color="#eba3ba"/><stop offset=".22" stop-color="#fde6ee"/><stop offset=".55" stop-color="#fffafb"/><stop offset="1" stop-color="#e99bb3"/></linearGradient>
+        <linearGradient id="gTop" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset="1" stop-color="#fcdbe5"/></linearGradient>
+        <linearGradient id="gDrip" x1="0" x2="1"><stop offset="0" stop-color="#e2668f"/><stop offset=".45" stop-color="#f8a8c3"/><stop offset="1" stop-color="#da5c87"/></linearGradient>
+        <linearGradient id="gFill" x1="0" x2="1"><stop offset="0" stop-color="#9e1148"/><stop offset=".5" stop-color="#d6336c"/><stop offset="1" stop-color="#9e1148"/></linearGradient>
+        <radialGradient id="gPlate" cx=".5" cy=".4" r=".7"><stop offset="0" stop-color="#ffffff"/><stop offset="1" stop-color="#e8d3da"/></radialGradient>
+        <radialGradient id="gFl" cx=".5" cy=".75" r=".65"><stop offset="0" stop-color="#fffde7"/><stop offset=".35" stop-color="#ffe082"/><stop offset=".75" stop-color="#ff9800"/><stop offset="1" stop-color="#ff5722"/></radialGradient>
+        <radialGradient id="gGlow"><stop offset="0" stop-color="#ffd27a" stop-opacity=".65"/><stop offset="1" stop-color="#ffd27a" stop-opacity="0"/></radialGradient>
+        <radialGradient id="gBerry" cx=".35" cy=".3" r=".8"><stop offset="0" stop-color="#ff6b81"/><stop offset=".6" stop-color="#d81b3c"/><stop offset="1" stop-color="#8e0f27"/></radialGradient>
+        <linearGradient id="gShine" x1="0" x2="1"><stop offset="0" stop-color="#000" stop-opacity=".18"/><stop offset=".35" stop-color="#fff" stop-opacity=".55"/><stop offset="1" stop-color="#000" stop-opacity=".2"/></linearGradient>
+        <pattern id="stripe" width="9" height="9" patternUnits="userSpaceOnUse" patternTransform="rotate(40)"><rect width="4.5" height="9" fill="#fff" opacity=".55"/></pattern>
+        <filter id="soft"><feGaussianBlur stdDeviation="4"/></filter>
+      </defs>
+      <!-- plate and shadow -->
+      <ellipse cx="150" cy="206" rx="142" ry="17" fill="url(#gPlate)" stroke="#d9c3cb" stroke-width="1"/>
+      <ellipse cx="150" cy="204" rx="118" ry="12" fill="#000" opacity=".12" filter="url(#soft)"/>
+      <!-- bottom tier -->
+      <path d="M40,125 V195 A110,14 0 0 0 260,195 V125 Z" fill="url(#gFrost)"/>
+      <path d="M40,150 A110,14 0 0 0 260,150 V160 A110,14 0 0 1 40,160 Z" fill="url(#gFill)" opacity=".92"/>
+      <path d="M40,150 A110,14 0 0 0 260,150" fill="none" stroke="#fff" stroke-opacity=".5" stroke-width="1"/>
+      <ellipse cx="150" cy="125" rx="110" ry="14" fill="url(#gTop)"/>
+      <g id="pearls"></g>
+      <!-- top tier -->
+      <path d="M75,85 V127 A75,11 0 0 0 225,127 V85 Z" fill="url(#gFrost)"/>
+      <path d="M75,106 A75,11 0 0 0 225,106 V113 A75,11 0 0 1 75,113 Z" fill="url(#gFill)" opacity=".92"/>
+      <path d="M75,85 V96 Q75,100 80,100 H96 Q100,100 100,104 V112 Q100,118 106,118 Q112,118 112,112 V104 Q112,100 118,100 H138 Q142,100 142,104 V108 Q142,113 148,113 Q154,113 154,108 V102 Q154,100 158,100 H182 Q186,100 186,104 V116 Q186,122 192,122 Q198,122 198,116 V104 Q198,100 204,100 H220 Q225,100 225,96 V85 Z" fill="url(#gDrip)"/>
+      <ellipse cx="150" cy="85" rx="75" ry="11" fill="#fbb5cc"/>
+      <ellipse cx="150" cy="84" rx="68" ry="8" fill="url(#gTop)" opacity=".55"/>
+      <!-- strawberries -->
+      <g><ellipse cx="97" cy="82" rx="8" ry="9" fill="url(#gBerry)"/><ellipse cx="94.5" cy="78.5" rx="2.2" ry="3" fill="#fff" opacity=".55"/><path d="M90,74 L97,70 L104,74 L100,75 L97,73 L94,75Z" fill="#3f9142"/></g>
+      <g><ellipse cx="203" cy="82" rx="8" ry="9" fill="url(#gBerry)"/><ellipse cx="200.5" cy="78.5" rx="2.2" ry="3" fill="#fff" opacity=".55"/><path d="M196,74 L203,70 L210,74 L206,75 L203,73 L200,75Z" fill="#3f9142"/></g>
+      <!-- candles -->
+      <g class="candle" data-x="120"><rect x="105" y="20" width="30" height="72" fill="transparent"/>
+        <circle class="glow" cx="120" cy="36" r="24" fill="url(#gGlow)"/>
+        <rect x="116" y="52" width="8" height="36" rx="1.5" fill="#f48fb1"/><rect x="116" y="52" width="8" height="36" rx="1.5" fill="url(#stripe)"/><rect x="116" y="52" width="8" height="36" rx="1.5" fill="url(#gShine)"/>
+        <ellipse cx="120" cy="52" rx="4" ry="1.4" fill="#fbd0df"/><path d="M120,52 V47" stroke="#3b2a2a" stroke-width="1.2"/>
+        <g class="flame" style="animation-delay:-.1s"><g transform="translate(120,48)"><path d="M0,-23 C8,-11 8,-2 0,2 C-8,-2 -8,-11 0,-23Z" fill="url(#gFl)"/><path d="M0,-11 C3.5,-6 3.5,-2 0,0 C-3.5,-2 -3.5,-6 0,-11Z" fill="#6ec6ff" opacity=".85"/></g></g></g>
+      <g class="candle" data-x="150"><rect x="135" y="14" width="30" height="78" fill="transparent"/>
+        <circle class="glow" cx="150" cy="30" r="24" fill="url(#gGlow)"/>
+        <rect x="146" y="46" width="8" height="42" rx="1.5" fill="#fff1dc"/><rect x="146" y="46" width="8" height="42" rx="1.5" fill="url(#stripe)" opacity=".7"/><rect x="146" y="46" width="8" height="42" rx="1.5" fill="url(#gShine)"/>
+        <ellipse cx="150" cy="46" rx="4" ry="1.4" fill="#fff8ee"/><path d="M150,46 V41" stroke="#3b2a2a" stroke-width="1.2"/>
+        <g class="flame" style="animation-delay:-.3s"><g transform="translate(150,42)"><path d="M0,-23 C8,-11 8,-2 0,2 C-8,-2 -8,-11 0,-23Z" fill="url(#gFl)"/><path d="M0,-11 C3.5,-6 3.5,-2 0,0 C-3.5,-2 -3.5,-6 0,-11Z" fill="#6ec6ff" opacity=".85"/></g></g></g>
+      <g class="candle" data-x="180"><rect x="165" y="20" width="30" height="72" fill="transparent"/>
+        <circle class="glow" cx="180" cy="36" r="24" fill="url(#gGlow)"/>
+        <rect x="176" y="52" width="8" height="36" rx="1.5" fill="#e8b4a0"/><rect x="176" y="52" width="8" height="36" rx="1.5" fill="url(#stripe)"/><rect x="176" y="52" width="8" height="36" rx="1.5" fill="url(#gShine)"/>
+        <ellipse cx="180" cy="52" rx="4" ry="1.4" fill="#f3d3c5"/><path d="M180,52 V47" stroke="#3b2a2a" stroke-width="1.2"/>
+        <g class="flame" style="animation-delay:-.45s"><g transform="translate(180,48)"><path d="M0,-23 C8,-11 8,-2 0,2 C-8,-2 -8,-11 0,-23Z" fill="url(#gFl)"/><path d="M0,-11 C3.5,-6 3.5,-2 0,0 C-3.5,-2 -3.5,-6 0,-11Z" fill="#6ec6ff" opacity=".85"/></g></g></g>
+      <g id="smokeLayer"></g>
+    </svg>
+    <p class="hint" id="hint">Tap the candles to blow them out 🕯️</p>  </div>
+  <button id="heart" class="fade">Open my Heart 💌</button>
+</main>
+
+<main class="card letter" id="page2">
+  <div class="script">Dear Jasmin,</div>
+  <div class="hearts">💗</div>
+  <p class="line">Some people walk into your life and quietly make it brighter, and you are one of them. Our friendship is made of ordinary moments that turned into my favourite memories: the laughs that came out of nowhere, the talks that made hard days lighter, and the comfort of simply knowing you are there.</p>
+  <p class="line">You have a kind heart, a smile that can change the mood of an entire day, and a way of making people feel they truly matter. I am so grateful life put you on my path.</p>
+  <p class="line">On your birthday, my wish for you is simple: that every dream you carry finds its way to you, that you are loved as deeply as you love others, and that the world is as gentle with you as you have always been with the people around you.</p>
+  <p class="line">Thank you for being you. Happy Birthday, Jasmin. 💖</p>
+  <p class="line last">I can give you the Kinder Joy I promised in person, if you say so 😄❤️</p>
+</main>
+
+<style>
+.overlay{position:fixed;inset:0;z-index:10;display:flex;align-items:center;justify-content:center;background:rgba(122,31,61,.45);backdrop-filter:blur(4px);opacity:0;pointer-events:none;transition:opacity .5s}
+.overlay.open{opacity:1;pointer-events:auto}
+.popup{background:linear-gradient(160deg,#fff,#ffe3ec);border:2px solid var(--gold);border-radius:30px;padding:36px 28px;width:min(88vw,380px);text-align:center;box-shadow:0 25px 70px rgba(0,0,0,.35);transform:scale(.3) rotate(-6deg);transition:transform .7s cubic-bezier(.2,1.4,.4,1)}
+.overlay.open .popup{transform:none}
+.popup .big{font-size:3.4rem;animation:beat 1.2s infinite}
+.popup h1{font-family:'Great Vibes',cursive;font-weight:400;font-size:3rem;color:var(--rose);margin:6px 0}
+.popup p{margin-bottom:22px;font-size:1.1rem}
+@keyframes beat{50%{transform:scale(1.18)}}
+</style>
+<div class="overlay" id="pop">
+  <div class="popup">
+    <div class="big">💝</div>
+    <h1>Happy Birthday, Jasmin!</h1>
+    <p>A little surprise made just for you 💖</p>
+    <button id="open">Open my surprise 🎁</button>
+  </div>
+</div>
+
+<script>
+const cv=document.getElementById('fx'),cx=cv.getContext('2d');
+let W,H,bits=[];
+function size(){W=cv.width=innerWidth;H=cv.height=innerHeight}
+size();addEventListener('resize',size);
+const cols=['#e75480','#ffc1d6','#c9a063','#fff','#ff8fb3','#f7d774'];
+function burst(n,x,y){
+  for(let i=0;i<n;i++){
+    const a=Math.random()*Math.PI*2,s=4+Math.random()*9;
+    bits.push({x:x??Math.random()*W,y:y??-10,vx:x==null?(Math.random()-.5)*3:Math.cos(a)*s,vy:x==null?2+Math.random()*3:Math.sin(a)*s-4,
+      w:6+Math.random()*6,h:8+Math.random()*8,r:Math.random()*6,vr:(Math.random()-.5)*.3,c:cols[i%cols.length],life:1});
+  }
+}
+function tick(){
+  cx.clearRect(0,0,W,H);
+  bits.forEach(b=>{b.x+=b.vx;b.y+=b.vy;b.vy+=.12;b.vx*=.99;b.r+=b.vr;b.life-=.004;
+    cx.save();cx.globalAlpha=Math.max(b.life,0);cx.translate(b.x,b.y);cx.rotate(b.r);cx.fillStyle=b.c;cx.fillRect(-b.w/2,-b.h/2,b.w,b.h);cx.restore()});
+  bits=bits.filter(b=>b.y<H+20&&b.life>0);
+  requestAnimationFrame(tick);
+}
+tick();
+
+const box=document.getElementById('float'),sym=['💗','🌸','🌹','💖','🎈','✨'];
+setInterval(()=>{
+  const e=document.createElement('span');e.className='fl';e.textContent=sym[Math.random()*sym.length|0];
+  e.style.left=Math.random()*100+'vw';e.style.fontSize=(16+Math.random()*24)+'px';
+  e.style.animationDuration=(7+Math.random()*7)+'s';
+  box.appendChild(e);setTimeout(()=>e.remove(),15000);
+},500);
+
+const pop=document.getElementById('pop'),card=document.getElementById('card');
+function celebrate(){
+  burst(120,W/2,H/2);burst(80);
+  setTimeout(()=>burst(60,W*.2,H*.4),300);
+  setTimeout(()=>burst(60,W*.8,H*.4),500);
+}
+setTimeout(()=>{pop.classList.add('open');celebrate()},600);
+// Writes the words letter by letter (whole sequence finishes in about 9 seconds)
+const timers=[];
+function prep(el){
+  const t=el.dataset.t;el.textContent='';
+  t.split(' ').forEach((w,i,a)=>{
+    const wd=document.createElement('span');wd.style.display='inline-block';
+    [...w].forEach(ch=>{const s=document.createElement('span');s.textContent=ch;s.style.opacity=0;s.style.transition='opacity .3s';wd.appendChild(s)});
+    el.appendChild(wd);if(i<a.length-1)el.appendChild(document.createTextNode(' '));
+  });
+}
+function write(el,start,dur){
+  const cs=el.querySelectorAll('span span');
+  cs.forEach((c,i)=>timers.push(setTimeout(()=>c.style.opacity=1,start+i*dur/cs.length)));
+}
+function later(fn,ms){timers.push(setTimeout(fn,ms))}
+function writeAll(){
+  timers.forEach(clearTimeout);timers.length=0;
+  document.querySelectorAll('.fade').forEach(e=>e.classList.remove('on'));
+  const els=document.querySelectorAll('[data-t]');
+  els.forEach(prep);
+  write(els[0],300,1500);          // Happy Birthday   0.3s - 1.8s
+  write(els[1],2000,1000);         // Jasmin           2.0s - 3.0s
+  later(()=>document.getElementById('h1').classList.add('on'),3200);
+  write(els[2],3600,4400);         // message          3.6s - 8.0s
+  later(()=>document.getElementById('h2').classList.add('on'),8200);
+}
+document.getElementById('open').onclick=()=>{
+  pop.classList.remove('open');card.classList.add('show');celebrate();
+  writeAll();
+  let n=0;const t=setInterval(()=>{burst(40);if(++n>5)clearInterval(t)},500);
+};
+document.getElementById('heart').onclick=()=>{
+  const page2=document.getElementById('page2'),lines=page2.querySelectorAll('.line');
+  card.classList.remove('show');
+  setTimeout(()=>{
+    card.style.display='none';page2.style.display='block';scrollTo(0,0);
+    requestAnimationFrame(()=>requestAnimationFrame(()=>page2.classList.add('show')));
+    burst(70,W/2,H/3);
+    lines.forEach((l,i)=>setTimeout(()=>l.classList.add('on'),700+i*1800));
+  },800);
+};
+
+// Cake: pearls around the base
+const NS='http://www.w3.org/2000/svg',pearls=document.getElementById('pearls');
+for(let i=0;i<=16;i++){
+  const a=Math.PI*i/16,p=document.createElementNS(NS,'circle');
+  p.setAttribute('cx',150-110*Math.cos(a));p.setAttribute('cy',195+14*Math.sin(a)-3);
+  p.setAttribute('r',4.2);p.setAttribute('fill','#fff');p.setAttribute('stroke','#e7c3cf');p.setAttribute('stroke-width','.8');
+  pearls.appendChild(p);
+}
+
+// Cake: tap a candle to blow it out (tap again to relight)
+const candles=[...document.querySelectorAll('.candle')],hint=document.getElementById('hint'),smokeLayer=document.getElementById('smokeLayer');
+let wished=false;
+function smoke(x,y){
+  for(let i=0;i<4;i++){
+    const c=document.createElementNS(NS,'circle');
+    c.setAttribute('class','puff');c.setAttribute('cx',x+(Math.random()*6-3));c.setAttribute('cy',y);c.setAttribute('r',3+Math.random()*2);
+    c.style.setProperty('--dx',(Math.random()*24-12)+'px');c.style.animationDelay=(i*0.18)+'s';
+    smokeLayer.appendChild(c);setTimeout(()=>c.remove(),2400);
+  }
+}
+function updateCake(){
+  const out=candles.filter(c=>c.classList.contains('out')).length;
+  document.getElementById('heart').classList.toggle('on',out===candles.length);
+  if(out===candles.length){
+    hint.textContent='Make a wish, Jasmin… 🌟 ✨';
+    if(!wished){wished=true;celebrate()}
+  }else{
+    wished=false;
+    hint.textContent=out?'Keep going, '+(candles.length-out)+' left 💨':'Tap the candles to blow them out 🕯️';
+  }
+}
+candles.forEach(c=>c.addEventListener('click',()=>{
+  const nowOut=c.classList.toggle('out');
+  if(nowOut){
+    const x=+c.dataset.x,top=c.querySelector('.flame g').getAttribute('transform');
+    const y=+top.match(/,(\d+)\)/)[1];
+    smoke(x,y-6);
+  }
+  updateCake();
+}));
+</script>
+</body>
+</html>
